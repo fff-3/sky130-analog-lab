@@ -4,7 +4,9 @@
 
 [低噪声放大器网表](lna_core.cir) · [运放网表](ota_core.spice) · [仿真与改值脚本](simulate.py) · [HSPICE 复核数据](crosscheck.csv)
 
-![TT 仿真曲线，蓝色为基准，绿色为改值，橙色为输入](comparison.svg)
+![Origin 绘制的 TT 仿真曲线，蓝色虚线为基准，绿色实线为改值，橙色点线为输入](comparison.png)
+
+[Origin 矢量图](comparison.svg) · [绘图脚本](plot.py)
 
 ## 01　低噪声放大器的输入匹配
 
@@ -43,17 +45,28 @@
 
 ## 03　复现步骤
 
-1. 安装 Python 3.10 或以上版本和 ngspice。无需第三方 Python 库。只想重画已提交的曲线可直接执行 `python plot.py`。
+1. 安装 Python 3.10 或以上版本和 ngspice。无需第三方 Python 库。只想重画仓库中的曲线，可直接跳到「用 Origin 重画曲线」。
 2. 下载 [SkyWater 基础器件模型固定版本](https://github.com/google/skywater-pdk-libs-sky130_fd_pr/archive/f62031a1be9aefe902d6d54cddd6f59b57627436.zip)，在仓库外解压，将包含 cells 和 models 的目录命名为 pdk。例如仓库及 inputs 目录并排放置，模型目录为 ../inputs/pdk。建议使用较短的英文路径。
 3. 在仓库根目录运行以下命令。输出目录必须是新目录。Windows 可将 python 换为 py，使用 --ng 指定 ngspice_con.exe 的绝对路径。
 
 ~~~sh
 python simulate.py ../inputs ../run_01 --corners
-python plot.py ../run_01
 ~~~
 
 4. 若已配置 HSPICE，在仿真命令末尾追加 `--hs /absolute/path/to/hspice`。脚本在输出目录生成本地模型适配文件，把 NMOS 子电路参数移至端口声明行并转换表达式引号。修改仅作用于本地派生文件。HSPICE 仅复核 TT 下低噪声放大器的 S21。
 5. 查看 tt_baseline 和 tt_modified 里的 lna/test.cir、ota/test.cir 及 run.log。继续实验时，在 simulate.py 中调整 RF_NEW（Lg、Ls、Cmatch、Lmatch，单位 nH、nH、pF、nH）或 OTA_NEW（MIM 正方形边长、电阻长度，单位 µm），保留基准组，新建输出目录重新运行。
+
+## 用 Origin 重画曲线
+
+1. 将 [plot.py](plot.py)、[lna.csv](lna.csv)、[ac.csv](ac.csv) 和 [ota.csv](ota.csv) 放在同一目录，例如 `D:\sky130`。要对比自己修改的参数，将 `plot.py` 复制到新仿真的输出目录，使用该目录中的三份 CSV。
+2. 在 OriginPro 2027 中新建空白工程，打开「窗口」菜单中的「脚本窗口」。把下面一行中的路径改成脚本实际路径，选中整行并按回车。脚本使用 Origin 内置 Python 和 originpro 模块，保存时会包含当前工程中的所有页面。
+
+~~~text
+run -pyf "D:\sky130\plot.py";
+~~~
+
+3. 在脚本同级的 `OriginFigures` 中打开 `SKY130.opju`。工作簿 `SKY130 simulations` 包含 Radio、Gain 和 Wave 三张表。可编辑六张单图和一张三行两列的合并图。脚本同时导出 PNG、SVG 和 PDF。再次运行前请先备份同名输出文件。
+4. 如果只需要整理数据，可用系统 Python 执行 `python plot.py --data-only`。此模式仅生成三张绘图数据表，无需安装 Origin。
 
 ## 04　范围与来源
 
